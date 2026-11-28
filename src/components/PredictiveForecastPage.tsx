@@ -280,6 +280,7 @@ export const PredictiveForecastPage: React.FC<PredictiveForecastPageProps> = ({ 
                     interval={0}
                   />
                   <Tooltip
+                    cursor={{ fill: 'rgba(99, 102, 241, 0.08)' }}
                     content={({ active, payload }) => {
                       if (active && payload && payload.length) {
                         const data = payload[0].payload;

@@ -71,6 +71,7 @@ export const IncomeExpenseBarChart: React.FC<IncomeExpenseBarChartProps> = ({
               tickFormatter={formatAxisCurrency}
             />
             <Tooltip
+              cursor={{ fill: 'rgba(99, 102, 241, 0.08)' }}
               content={({ active, payload, label }) => {
                 if (active && payload && payload.length) {
                   return (

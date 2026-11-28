@@ -21,7 +21,11 @@ export function getCurrencySymbol(): string {
 }
 
 export function formatAxisCurrency(value: number): string {
-  return `${getCurrencySymbol()}${value}`;
+  const sym = getCurrencySymbol();
+  if (Math.abs(value) >= 1000) {
+    return `${sym}${+(value / 1000).toFixed(1)}k`;
+  }
+  return `${sym}${value}`;
 }
 
 export function formatMonthLabel(yyyyMm: string, monthFormat: 'long' | 'short' = 'long'): string {
