@@ -17,6 +17,7 @@ import { APP_CONFIG } from './config/appConfig';
 import { Transaction, CategoryRule, TransactionType } from './types/finance';
 import { categorizeTransaction, DEFAULT_RULES, getCustomRules, saveCustomRules } from './utils/categorizer';
 import { getSampleData } from './utils/sampleData';
+import { getAvailableAccounts, filterTransactionsByAccountAndMonth } from './utils/transactionFilters';
 import {
   fetchInitialData,
   syncTransactionsToD1,
@@ -40,6 +41,7 @@ export function App() {
   const [isUncategorizedModalOpen, setIsUncategorizedModalOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
+  const [selectedAccount, setSelectedAccount] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'forecast'>('dashboard');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const transactionsSectionRef = useRef<HTMLDivElement>(null);
@@ -174,6 +176,7 @@ export function App() {
     setLoadedFiles(files);
     setSelectedCategory(null);
     setSelectedMonth('all');
+    setSelectedAccount('all');
 
     await syncTransactionsToD1(sampleTx);
     await syncLoadedFilesToD1(files);
@@ -233,6 +236,7 @@ export function App() {
     setLoadedFiles([]);
     setSelectedCategory(null);
     setSelectedMonth('all');
+    setSelectedAccount('all');
     localStorage.removeItem(LOCAL_STORAGE_TX_KEY);
     localStorage.removeItem(LOCAL_STORAGE_FILES_KEY);
 
@@ -328,22 +332,31 @@ export function App() {
     handleSaveRule(newRule);
   };
 
-  // Filter transactions by selected month
-  const filteredByMonthTransactions = useMemo(() => {
-    if (selectedMonth === 'all') return activeTransactions;
-    return activeTransactions.filter(t => t && t.date && t.date.startsWith(selectedMonth));
-  }, [activeTransactions, selectedMonth]);
+  // Extract sorted unique source accounts
+  const availableAccounts = useMemo(() => getAvailableAccounts(transactions), [transactions]);
+
+  // Filter active transactions by selected account (all months)
+  const filteredByAccountTransactions = useMemo(
+    () => filterTransactionsByAccountAndMonth(activeTransactions, selectedAccount, 'all'),
+    [activeTransactions, selectedAccount]
+  );
+
+  // Filter active transactions by selected account and selected month
+  const filteredDashboardTransactions = useMemo(
+    () => filterTransactionsByAccountAndMonth(activeTransactions, selectedAccount, selectedMonth),
+    [activeTransactions, selectedAccount, selectedMonth]
+  );
 
   // Extract available months in YYYY-MM format sorted descending
   const availableMonths = useMemo(() => {
     const set = new Set<string>();
-    activeTransactions.forEach(t => {
+    filteredByAccountTransactions.forEach(t => {
       if (t && t.date && t.date.length >= 7) {
         set.add(t.date.substring(0, 7));
       }
     });
     return Array.from(set).sort((a, b) => b.localeCompare(a));
-  }, [activeTransactions]);
+  }, [filteredByAccountTransactions]);
 
   // Direct manual transaction addition from table
   const handleAddTransaction = async (newTxData: Omit<Transaction, 'id'>) => {
@@ -401,6 +414,9 @@ export function App() {
           selectedMonth={selectedMonth}
           onSelectMonth={setSelectedMonth}
           availableMonths={availableMonths}
+          selectedAccount={selectedAccount}
+          onSelectAccount={setSelectedAccount}
+          availableAccounts={availableAccounts}
           activeTab={activeTab}
           onSelectTab={setActiveTab}
         />
@@ -441,10 +457,10 @@ export function App() {
               </div>
             )}
 
-            <SummaryCards transactions={filteredByMonthTransactions} />
+            <SummaryCards transactions={filteredDashboardTransactions} />
 
             <SankeyDiagram
-              transactions={filteredByMonthTransactions}
+              transactions={filteredDashboardTransactions}
               onCategoryClick={handleCategoryFilterSelect}
               onViewTransactions={scrollToTransactions}
               selectedCategory={selectedCategory}
@@ -454,15 +470,15 @@ export function App() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 my-8">
               <ExpensePieChart
-                transactions={filteredByMonthTransactions}
+                transactions={filteredDashboardTransactions}
                 onSelectCategory={category => handleCategoryFilterSelect(category)}
                 selectedCategory={selectedCategory}
               />
-              <SpendingTrendChart transactions={activeTransactions} />
+              <SpendingTrendChart transactions={filteredByAccountTransactions} />
             </div>
 
             <RecurringBillsCard
-              transactions={activeTransactions}
+              transactions={filteredByAccountTransactions}
               onSelectCategory={category => handleCategoryFilterSelect(category)}
             />
 
@@ -476,12 +492,13 @@ export function App() {
                 onAddTransaction={handleAddTransaction}
                 selectedCategory={selectedCategory}
                 selectedMonth={selectedMonth}
+                selectedAccount={selectedAccount}
                 onClearCategoryFilter={() => setSelectedCategory(null)}
               />
             </div>
           </>
         ) : (
-          <PredictiveForecastPage transactions={activeTransactions} />
+          <PredictiveForecastPage transactions={filteredByAccountTransactions} />
         )}
       </div>
 
