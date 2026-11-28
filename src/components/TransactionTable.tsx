@@ -32,6 +32,7 @@ interface TransactionTableProps {
   onAddTransaction: (tx: Omit<Transaction, 'id'>) => void;
   selectedCategory?: string | null;
   selectedMonth?: string;
+  selectedAccount?: string;
   onClearCategoryFilter?: () => void;
 }
 
@@ -107,6 +108,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
   onAddTransaction,
   selectedCategory,
   selectedMonth,
+  selectedAccount,
   onClearCategoryFilter,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -118,6 +120,10 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
 
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string | null>(selectedCategory || null);
   const [activeMonthFilter, setActiveMonthFilter] = useState<string>(selectedMonth || 'all');
+
+  React.useEffect(() => {
+    setSourceFilter(selectedAccount || 'all');
+  }, [selectedAccount]);
 
   React.useEffect(() => {
     setActiveCategoryFilter(selectedCategory || null);
