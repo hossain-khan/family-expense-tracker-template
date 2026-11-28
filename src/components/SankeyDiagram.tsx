@@ -242,7 +242,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = ({
 
     try {
       const nodeCount = Math.max(1, nodes.length);
-      const adaptivePadding = Math.min(22, Math.max(12, Math.floor((height - 60) / (nodeCount * 2.2))));
+      const adaptivePadding = Math.min(24, Math.max(18, Math.floor((height - 60) / (nodeCount * 2.0))));
 
       const sankeyGenerator = d3Sankey<CustomNode, CustomLink>()
         .nodeWidth(24)
@@ -379,31 +379,51 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = ({
                   className="transition-all duration-200 hover:brightness-125"
                 />
 
-                <text
-                  x={(node.x0 || 0) < width / 2 ? (node.x1 || 0) + 12 : (node.x0 || 0) - 12}
-                  y={(node.y0 || 0) + nodeHeight / 2}
-                  dy="0.35em"
-                  textAnchor={(node.x0 || 0) < width / 2 ? 'start' : 'end'}
-                  fill="#f8fafc"
-                  fontSize={isFullscreen ? '13' : '12'}
-                  fontWeight={node.type === 'hub' ? '700' : '600'}
-                  className="pointer-events-none drop-shadow-md"
-                >
-                  {node.name}
-                </text>
+                {nodeHeight < 28 ? (
+                  <text
+                    x={(node.x0 || 0) < width / 2 ? (node.x1 || 0) + 12 : (node.x0 || 0) - 12}
+                    y={(node.y0 || 0) + nodeHeight / 2}
+                    dy="0.35em"
+                    textAnchor={(node.x0 || 0) < width / 2 ? 'start' : 'end'}
+                    fill="#f8fafc"
+                    fontSize={isFullscreen ? '12' : '11'}
+                    fontWeight={node.type === 'hub' ? '700' : '600'}
+                    className="pointer-events-none drop-shadow-md"
+                  >
+                    {node.name}{' '}
+                    <tspan fill="#94a3b8" fontFamily="monospace" fontWeight="400">
+                      &bull; {formatCurrency(node.value || 0)}
+                    </tspan>
+                  </text>
+                ) : (
+                  <>
+                    <text
+                      x={(node.x0 || 0) < width / 2 ? (node.x1 || 0) + 12 : (node.x0 || 0) - 12}
+                      y={(node.y0 || 0) + nodeHeight / 2 - 7}
+                      dy="0.35em"
+                      textAnchor={(node.x0 || 0) < width / 2 ? 'start' : 'end'}
+                      fill="#f8fafc"
+                      fontSize={isFullscreen ? '13' : '12'}
+                      fontWeight={node.type === 'hub' ? '700' : '600'}
+                      className="pointer-events-none drop-shadow-md"
+                    >
+                      {node.name}
+                    </text>
 
-                <text
-                  x={(node.x0 || 0) < width / 2 ? (node.x1 || 0) + 12 : (node.x0 || 0) - 12}
-                  y={(node.y0 || 0) + nodeHeight / 2 + 16}
-                  dy="0.35em"
-                  textAnchor={(node.x0 || 0) < width / 2 ? 'start' : 'end'}
-                  fill="#94a3b8"
-                  fontSize={isFullscreen ? '12' : '11'}
-                  fontFamily="monospace"
-                  className="pointer-events-none"
-                >
-                  {formatCurrency(node.value || 0)}
-                </text>
+                    <text
+                      x={(node.x0 || 0) < width / 2 ? (node.x1 || 0) + 12 : (node.x0 || 0) - 12}
+                      y={(node.y0 || 0) + nodeHeight / 2 + 10}
+                      dy="0.35em"
+                      textAnchor={(node.x0 || 0) < width / 2 ? 'start' : 'end'}
+                      fill="#94a3b8"
+                      fontSize={isFullscreen ? '12' : '11'}
+                      fontFamily="monospace"
+                      className="pointer-events-none"
+                    >
+                      {formatCurrency(node.value || 0)}
+                    </text>
+                  </>
+                )}
               </g>
             );
           })}
