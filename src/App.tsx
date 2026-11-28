@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { Header } from './components/Header';
 import { DropZone } from './components/DropZone';
 import { SummaryCards } from './components/SummaryCards';
@@ -42,11 +42,40 @@ export function App() {
   const [selectedMonth, setSelectedMonth] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'forecast'>('dashboard');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const transactionsSectionRef = useRef<HTMLDivElement>(null);
 
-  const addToast = useCallback((type: 'success' | 'info' | 'warning', title: string, message: string) => {
-    const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-    setToasts(prev => [...prev.slice(-3), { id, type, title, message }]);
+  const addToast = useCallback(
+    (type: 'success' | 'info' | 'warning', title: string, message: string, action?: ToastMessage['action']) => {
+      const id = `toast-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+      setToasts(prev => [...prev.slice(-3), { id, type, title, message, action }]);
+    },
+    []
+  );
+
+  const scrollToTransactions = useCallback(() => {
+    transactionsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, []);
+
+  const handleCategoryFilterSelect = useCallback(
+    (category: string | null, context?: { isFullscreen?: boolean }) => {
+      setSelectedCategory(category);
+      if (!category) return;
+
+      if (context?.isFullscreen) {
+        addToast(
+          'info',
+          'Category Filter Applied',
+          `Filtering by "${category}". Exit fullscreen to view transactions.`
+        );
+      } else {
+        addToast('info', 'Category Filter Applied', `Showing transactions for "${category}".`, {
+          label: 'View Transactions ↓',
+          onClick: scrollToTransactions,
+        });
+      }
+    },
+    [addToast, scrollToTransactions]
+  );
 
   const handleDismissToast = useCallback((id: string) => {
     setToasts(prev => prev.filter(t => t.id !== id));
@@ -416,7 +445,9 @@ export function App() {
 
             <SankeyDiagram
               transactions={filteredByMonthTransactions}
-              onCategoryClick={category => setSelectedCategory(category)}
+              onCategoryClick={handleCategoryFilterSelect}
+              onViewTransactions={scrollToTransactions}
+              selectedCategory={selectedCategory}
               selectedMonth={selectedMonth}
               onMonthChange={month => setSelectedMonth(month)}
             />
@@ -424,7 +455,7 @@ export function App() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 my-8">
               <ExpensePieChart
                 transactions={filteredByMonthTransactions}
-                onSelectCategory={category => setSelectedCategory(category)}
+                onSelectCategory={category => handleCategoryFilterSelect(category)}
                 selectedCategory={selectedCategory}
               />
               <SpendingTrendChart transactions={activeTransactions} />
@@ -432,20 +463,22 @@ export function App() {
 
             <RecurringBillsCard
               transactions={activeTransactions}
-              onSelectCategory={category => setSelectedCategory(category)}
+              onSelectCategory={category => handleCategoryFilterSelect(category)}
             />
 
-            <TransactionTable
-              transactions={transactions}
-              onUpdateCategory={handleUpdateCategory}
-              onEditTransaction={handleEditTransaction}
-              onDeleteTransaction={handleDeleteTransaction}
-              onAddRuleFromDescription={handleAddRuleFromDescription}
-              onAddTransaction={handleAddTransaction}
-              selectedCategory={selectedCategory}
-              selectedMonth={selectedMonth}
-              onClearCategoryFilter={() => setSelectedCategory(null)}
-            />
+            <div ref={transactionsSectionRef}>
+              <TransactionTable
+                transactions={transactions}
+                onUpdateCategory={handleUpdateCategory}
+                onEditTransaction={handleEditTransaction}
+                onDeleteTransaction={handleDeleteTransaction}
+                onAddRuleFromDescription={handleAddRuleFromDescription}
+                onAddTransaction={handleAddTransaction}
+                selectedCategory={selectedCategory}
+                selectedMonth={selectedMonth}
+                onClearCategoryFilter={() => setSelectedCategory(null)}
+              />
+            </div>
           </>
         ) : (
           <PredictiveForecastPage transactions={activeTransactions} />

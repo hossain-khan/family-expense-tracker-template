@@ -7,8 +7,9 @@ import { Info, Sparkles, Calendar, Maximize2, ZoomIn, ZoomOut, RotateCcw, X, Mov
 
 interface SankeyDiagramProps {
   transactions: Transaction[];
-  onCategoryClick?: (category: string | null) => void;
-  onSelectCategory?: (category: string | null) => void;
+  onCategoryClick?: (category: string | null, context?: { isFullscreen?: boolean }) => void;
+  onSelectCategory?: (category: string | null, context?: { isFullscreen?: boolean }) => void;
+  onViewTransactions?: () => void;
   selectedCategory?: string | null;
   showTransfers?: boolean;
   selectedMonth?: string;
@@ -35,6 +36,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = ({
   transactions = [],
   onCategoryClick,
   onSelectCategory,
+  onViewTransactions,
   selectedCategory,
   showTransfers = false,
   selectedMonth: externalSelectedMonth,
@@ -303,13 +305,14 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = ({
             const targetNode = link.target as unknown as SankeyNode<CustomNode, CustomLink>;
             const strokeWidth = Math.max(2, link.width || 0);
 
+            const activeFocusNode = hoveredNode || selectedCategory || null;
             const isHighlighted =
-              hoveredNode === sourceNode.category ||
-              hoveredNode === targetNode.category ||
-              hoveredNode === sourceNode.name ||
-              hoveredNode === targetNode.name;
+              activeFocusNode === sourceNode.category ||
+              activeFocusNode === targetNode.category ||
+              activeFocusNode === sourceNode.name ||
+              activeFocusNode === targetNode.name;
 
-            const isDimmed = hoveredNode !== null && !isHighlighted;
+            const isDimmed = activeFocusNode !== null && !isHighlighted;
 
             return (
               <path
@@ -347,7 +350,7 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = ({
                 onMouseLeave={() => setHoveredNode(null)}
                 onClick={() => {
                   if (handleCategorySelect && node.type !== 'hub') {
-                    handleCategorySelect(isSelected ? null : node.category);
+                    handleCategorySelect(isSelected ? null : node.category, { isFullscreen });
                   }
                 }}
               >
@@ -505,16 +508,26 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = ({
         )}
 
         {selectedCategory && (
-          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-indigo-300 bg-indigo-500/10 px-4 py-2 rounded-xl">
+          <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-300 bg-indigo-500/10 px-4 py-2 rounded-xl">
             <span>
               Filtering Dashboard by Category: <strong>{selectedCategory}</strong>
             </span>
-            <button
-              onClick={() => handleCategorySelect?.(null)}
-              className="hover:underline text-indigo-400 font-semibold cursor-pointer"
-            >
-              Clear Filter
-            </button>
+            <div className="flex items-center gap-3">
+              {onViewTransactions && (
+                <button
+                  onClick={onViewTransactions}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 font-semibold transition-colors cursor-pointer"
+                >
+                  View Transactions ↓
+                </button>
+              )}
+              <button
+                onClick={() => handleCategorySelect?.(null, { isFullscreen: false })}
+                className="hover:underline text-indigo-400 font-semibold cursor-pointer"
+              >
+                Clear Filter
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -535,6 +548,19 @@ export const SankeyDiagram: React.FC<SankeyDiagramProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              {selectedCategory && (
+                <button
+                  onClick={() => handleCategorySelect?.(null, { isFullscreen: true })}
+                  title="Clear selected category filter"
+                  className="inline-flex items-center gap-1.5 bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/50 text-indigo-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-lg"
+                >
+                  <span>Selected: {selectedCategory}</span>
+                  <span aria-hidden="true" className="text-indigo-300 font-bold">
+                    ×
+                  </span>
+                </button>
+              )}
+
               <div className="flex items-center gap-2 bg-slate-900 border border-indigo-500/30 px-3 py-1.5 rounded-xl shadow-lg">
                 <Calendar className="w-4 h-4 text-indigo-400 flex-shrink-0" />
                 <select

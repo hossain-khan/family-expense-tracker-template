@@ -6,6 +6,10 @@ export interface ToastMessage {
   type: 'success' | 'info' | 'warning';
   title: string;
   message: string;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
 }
 
 interface ToastProps {
@@ -70,6 +74,17 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
           <span className={`text-[10px] font-mono px-2 py-0.2 rounded-full border ${theme.badge}`}>System</span>
         </h4>
         <p className="text-xs text-slate-300 mt-0.5 leading-snug">{toast.message}</p>
+        {toast.action && (
+          <button
+            onClick={() => {
+              toast.action?.onClick();
+              onDismiss(toast.id);
+            }}
+            className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-300 hover:text-indigo-200 bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+          >
+            {toast.action.label}
+          </button>
+        )}
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
