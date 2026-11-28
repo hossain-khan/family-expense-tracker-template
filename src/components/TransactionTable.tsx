@@ -489,13 +489,19 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
 
       {/* Active Filter Pill indicator */}
       {activeCategoryFilter && (
-        <div className="mb-4 flex items-center gap-2 bg-indigo-500/10 border border-indigo-500/30 px-3 py-1.5 rounded-xl text-xs text-indigo-300">
-          <span>
-            Active Category Filter: <strong>{activeCategoryFilter}</strong>
+        <div className="mb-4 flex items-center gap-3 bg-indigo-500/20 border border-indigo-400/60 ring-1 ring-indigo-400/30 shadow-[0_0_22px_rgba(99,102,241,0.25)] px-3.5 py-2 rounded-xl text-xs text-indigo-100">
+          <span className="w-2 h-2 rounded-full bg-indigo-400 animate-pulse shrink-0" aria-hidden="true" />
+          <span className="flex flex-wrap items-center gap-1.5">
+            <span className="text-indigo-200 font-medium">Active Category Filter:</span>
+            <strong className="px-2 py-0.5 rounded-md bg-indigo-500/30 border border-indigo-400/40 text-white font-semibold">
+              {activeCategoryFilter}
+            </strong>
             {activeMonthFilter && activeMonthFilter !== 'all' && (
               <>
-                {' '}
-                &bull; Month: <strong>{activeMonthFilter}</strong>
+                <span className="text-indigo-300">&bull;</span>
+                <span className="text-indigo-200">
+                  Month: <strong className="text-white">{activeMonthFilter}</strong>
+                </span>
               </>
             )}
           </span>
@@ -505,9 +511,9 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
               setActiveCategoryFilter(null);
               setActiveMonthFilter('all');
             }}
-            className="text-indigo-400 hover:text-white ml-auto"
+            className="ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-500/50 text-rose-300 font-semibold transition-colors cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            × Clear
           </button>
         </div>
       )}
