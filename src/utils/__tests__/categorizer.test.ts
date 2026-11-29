@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { categorizeTransaction } from '../categorizer';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { categorizeTransaction, getCustomRules, saveCustomRules } from '../categorizer';
+import { CategoryRule } from '../../types/finance';
 
 describe('Rule Engine - categorizeTransaction()', () => {
   it('categorizes payroll deposits as Salary & Wages income', () => {
@@ -49,5 +50,98 @@ describe('Rule Engine - categorizeTransaction()', () => {
 
     const result = categorizeTransaction('Corner Coffee Roasters', 8.5, false, customRules);
     expect(result.category).toBe('Coffee & Treats');
+  });
+
+  it('supports exact, startsWith, regex, and safely ignores invalid regex rules', () => {
+    const customRules: CategoryRule[] = [
+      {
+        id: 'exact-1',
+        pattern: 'HOA DUES',
+        category: 'Home Maintenance',
+        type: 'expense',
+        matchType: 'exact',
+        priority: 1,
+      },
+      {
+        id: 'starts-1',
+        pattern: 'CITY WATER',
+        category: 'Electricity & Water',
+        type: 'expense',
+        matchType: 'startsWith',
+        priority: 2,
+      },
+      {
+        id: 'regex-1',
+        pattern: '^uber\\s+(eats|trip)',
+        category: 'Transit & Rideshare',
+        type: 'expense',
+        matchType: 'regex',
+        priority: 3,
+      },
+      {
+        id: 'bad-regex',
+        pattern: '[unclosed(',
+        category: 'Shopping & Retail',
+        type: 'expense',
+        matchType: 'regex',
+        priority: 1,
+      },
+    ];
+
+    expect(categorizeTransaction('HOA DUES', 150, false, customRules).category).toBe('Home Maintenance');
+    expect(categorizeTransaction('HOA DUES EXTRA', 150, false, customRules).category).toBe('Uncategorized Expense');
+    expect(categorizeTransaction('City Water Utility #42', 80, false, customRules).category).toBe(
+      'Electricity & Water'
+    );
+    expect(categorizeTransaction('Uber Trip Downtown', 24, false, customRules).category).toBe('Transit & Rideshare');
+  });
+
+  it('falls back to Salary & Wages for unmatched income and Uncategorized Expense for unmatched expenses', () => {
+    expect(categorizeTransaction('Unknown Incoming Wire', 500, true)).toEqual({
+      category: 'Salary & Wages',
+      type: 'income',
+    });
+    expect(categorizeTransaction('Completely Unknown Merchant', 25, false)).toEqual({
+      category: 'Uncategorized Expense',
+      type: 'expense',
+    });
+  });
+});
+
+describe('Custom rules persistence (localStorage)', () => {
+  const store = new Map<string, string>();
+
+  beforeEach(() => {
+    store.clear();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, String(value)),
+      removeItem: (key: string) => store.delete(key),
+      clear: () => store.clear(),
+    });
+  });
+
+  it('saves and retrieves custom rules from localStorage', () => {
+    const rules: CategoryRule[] = [
+      {
+        id: 'r1',
+        pattern: 'LOCAL BAKERY',
+        category: 'Groceries & Food',
+        type: 'expense',
+        matchType: 'contains',
+        priority: 5,
+        source: 'custom',
+      },
+    ];
+
+    saveCustomRules(rules);
+    expect(getCustomRules()).toEqual(rules);
+  });
+
+  it('returns an empty array when stored JSON is invalid', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    localStorage.setItem('fet_v1_custom_rules', '{bad-json');
+    expect(getCustomRules()).toEqual([]);
+    errorSpy.mockRestore();
   });
 });
