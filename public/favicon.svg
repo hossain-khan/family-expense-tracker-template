@@ -44,6 +44,13 @@
       <stop offset="100%" stop-color="#34d399" stop-opacity="0.98" />
     </linearGradient>
 
+    <!-- Gold Sparkle gradient -->
+    <linearGradient id="gold-star" x1="210" y1="64" x2="296" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
     <!-- Soft shadow for foreground mark -->
     <filter id="mark-shadow" x="-15%" y="-15%" width="130%" height="135%">
       <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.5" />
@@ -82,10 +89,14 @@
     <rect x="338" y="220" width="40" height="68" rx="16" fill="#fbbf24" />
     <rect x="338" y="306" width="40" height="84" rx="16" fill="#34d399" />
 
-    <!-- FamilyFlow Sparkle Accent -->
+    <!-- FamilyFlow Gold Sparkles Accent (main star + smaller companion star) -->
     <path
-      d="M 248 70 L 255 91 L 276 98 L 255 105 L 248 126 L 241 105 L 220 98 L 241 91 Z"
-      fill="#ffffff"
+      d="M 244 66 L 251 87 L 272 94 L 251 101 L 244 122 L 237 101 L 216 94 L 237 87 Z"
+      fill="url(#gold-star)"
+    />
+    <path
+      d="M 284 62 L 287.5 72 L 297.5 75.5 L 287.5 79 L 284 89 L 280.5 79 L 270.5 75.5 L 280.5 72 Z"
+      fill="#fef08a"
     />
   </g>
 </svg>
