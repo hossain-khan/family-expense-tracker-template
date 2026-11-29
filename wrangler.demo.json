@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "family-expense-tracker-demo",
+  "name": "family-expense-tracker-template",
   "compatibility_date": "2026-08-01",
   "main": "src/worker/index.ts",
   "assets": {

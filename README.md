@@ -2,6 +2,8 @@
 
 A modern, privacy-first personal and family expense tracker template built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, **D3 Sankey**, and **Recharts**.
 
+**Live Interactive Demo:** [https://family-expense-tracker-template.hk-c91.workers.dev](https://family-expense-tracker-template.hk-c91.workers.dev) _(runs 100% in your browser with generic sample data)_
+
 > [!IMPORTANT]
 > **How This Template Is Meant to Be Used**
 >
