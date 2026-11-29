@@ -11,6 +11,7 @@ export interface Transaction {
   sourceFile: string;
   isManualCategory?: boolean;
   isExcluded?: boolean;
+  notes?: string;
   raw?: Record<string, string>;
 }
 

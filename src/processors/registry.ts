@@ -1,4 +1,5 @@
 import { CategoryRule } from '../types/finance';
+import { PdfPasswordError } from './pdfUtils';
 import { standardCsvProcessor } from './standardCsvProcessor';
 import { ProcessResult, StatementProcessor } from './types';
 
@@ -49,7 +50,8 @@ export function getSupportedFormatsSummary(processors: StatementProcessor[] = ST
 export async function processStatementFile(
   file: File,
   customRules: CategoryRule[] = [],
-  processors: StatementProcessor[] = STATEMENT_PROCESSORS
+  processors: StatementProcessor[] = STATEMENT_PROCESSORS,
+  password?: string
 ): Promise<ProcessResult> {
   const sorted = [...processors].sort((a, b) => (a.priority ?? 50) - (b.priority ?? 50));
 
@@ -69,9 +71,21 @@ export async function processStatementFile(
     try {
       const matches = await processor.canProcess(file, textPreview);
       if (matches) {
-        return await processor.process(file, { customRules });
+        return await processor.process(file, { customRules, password });
       }
     } catch (err) {
+      if (err instanceof PdfPasswordError || (err instanceof Error && err.name === 'PdfPasswordError')) {
+        const pdfErr = err as PdfPasswordError;
+        return {
+          transactions: [],
+          accountName: 'Protected PDF',
+          fileName: file.name,
+          processorId: processor.id,
+          errors: [],
+          needsPassword: true,
+          passwordError: pdfErr.code === 'incorrect-password' ? pdfErr.message : undefined,
+        };
+      }
       console.error(`Processor "${processor.id}" failed during matching/processing:`, err);
       return {
         transactions: [],

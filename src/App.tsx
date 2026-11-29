@@ -183,7 +183,12 @@ export function App() {
   };
 
   // Add new file transactions
-  const handleTransactionsLoaded = async (newTxList: Transaction[], fileName: string, accountNameOverride?: string) => {
+  const handleTransactionsLoaded = async (
+    newTxList: Transaction[],
+    fileName: string,
+    accountNameOverride?: string,
+    enrichedCount = 0
+  ) => {
     const accountName = accountNameOverride || newTxList[0]?.sourceAccount || 'Imported Account';
 
     let newCount = 0;
@@ -206,7 +211,15 @@ export function App() {
       return updatedFilesList;
     });
 
-    if (dupCount > 0 && newCount > 0) {
+    if (enrichedCount > 0) {
+      const summaryParts = [
+        `Matched & reconciled ${enrichedCount} cross-statement transaction${enrichedCount !== 1 ? 's' : ''}`,
+        newCount > 0 ? `added ${newCount} new` : '',
+        dupCount > 0 ? `skipped ${dupCount} duplicate${dupCount !== 1 ? 's' : ''}` : '',
+      ].filter(Boolean);
+
+      addToast('success', 'Enriched & Imported', `${summaryParts.join(', ')} from ${fileName}.`);
+    } else if (dupCount > 0 && newCount > 0) {
       addToast(
         'info',
         'Import Complete',
@@ -228,6 +241,28 @@ export function App() {
 
     await syncTransactionsToD1(newTxList);
     await syncLoadedFilesToD1(updatedFilesList);
+  };
+
+  // Remove a single loaded statement file and its transactions
+  const handleRemoveFile = async (fileName: string) => {
+    const removedTxs = transactions.filter(t => t.sourceFile === fileName);
+    const remainingTxs = transactions.filter(t => t.sourceFile !== fileName);
+    const remainingFiles = loadedFiles.filter(f => f.fileName !== fileName);
+
+    setTransactions(remainingTxs);
+    setLoadedFiles(remainingFiles);
+
+    if (selectedAccount !== 'all' && !remainingTxs.some(t => t.sourceAccount === selectedAccount)) {
+      setSelectedAccount('all');
+    }
+    if (remainingTxs.length === 0 && remainingFiles.length === 0) {
+      setSelectedCategory(null);
+      setSelectedMonth('all');
+      await clearAllDataInD1();
+    } else {
+      await Promise.all(removedTxs.map(t => deleteTransactionFromD1(t.id)));
+      await syncLoadedFilesToD1(remainingFiles);
+    }
   };
 
   // Reset / Clear All
@@ -428,6 +463,7 @@ export function App() {
               onLoadSampleData={handleLoadSampleData}
               loadedFiles={loadedFiles}
               onClearAll={handleClearAll}
+              onRemoveFile={handleRemoveFile}
               customRules={customRules}
             />
 

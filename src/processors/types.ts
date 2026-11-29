@@ -24,6 +24,7 @@ export interface RawExtractedTransaction {
 export interface ProcessorContext {
   customRules: CategoryRule[];
   defaultAccountName?: string;
+  password?: string;
 }
 
 export interface ProcessResult {
@@ -32,6 +33,9 @@ export interface ProcessResult {
   fileName: string;
   processorId: string;
   errors: string[];
+  needsPassword?: boolean;
+  passwordError?: string;
+  enrichedCount?: number;
 }
 
 /**

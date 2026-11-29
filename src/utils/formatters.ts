@@ -1,9 +1,16 @@
 import { APP_CONFIG } from '../config/appConfig';
 
-export function formatCurrency(value: number, options?: { maximumFractionDigits?: number }): string {
+export function formatCurrency(
+  value: number,
+  options?: { minimumFractionDigits?: number; maximumFractionDigits?: number }
+): string {
+  const digits = APP_CONFIG.currencyFractionDigits ?? 2;
   return new Intl.NumberFormat(APP_CONFIG.locale, {
     style: 'currency',
     currency: APP_CONFIG.currency,
+    currencyDisplay: 'narrowSymbol',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
     ...options,
   }).format(value);
 }

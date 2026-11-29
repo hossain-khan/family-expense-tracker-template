@@ -9,6 +9,7 @@ export const DEFAULT_CATEGORIES: Record<string, CategoryMeta> = {
   'Salary & Wages': { name: 'Salary & Wages', color: '#10b981', type: 'income' },
   'Side & Family Income': { name: 'Side & Family Income', color: '#059669', type: 'income' },
   'Interest & Returns': { name: 'Interest & Returns', color: '#34d399', type: 'income' },
+  'Loan Disbursement': { name: 'Loan Disbursement', color: '#2dd4bf', type: 'income' },
 
   // Dedicated Savings Goals
   'Emergency Savings': { name: 'Emergency Savings', color: '#06b6d4', type: 'expense' },
@@ -76,6 +77,8 @@ export const DEFAULT_CATEGORIES: Record<string, CategoryMeta> = {
   'Healthcare & Medical': { name: 'Healthcare & Medical', color: '#0284c7', type: 'expense' },
   'Shopping & Retail': { name: 'Shopping & Retail', color: '#ec4899', type: 'expense', isQuickPick: true },
   'Travel & Vacation': { name: 'Travel & Vacation', color: '#eab308', type: 'expense', isQuickPick: true },
+  'P2P Transfers': { name: 'P2P Transfers', color: '#f43f5e', type: 'expense', isQuickPick: true },
+  'Loan & Credit Repayment': { name: 'Loan & Credit Repayment', color: '#fb7185', type: 'expense', isQuickPick: true },
   'Uncategorized Expense': { name: 'Uncategorized Expense', color: '#64748b', type: 'expense' },
 
   // Internal Transfers (excluded from income/expense totals by default)
