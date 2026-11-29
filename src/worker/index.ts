@@ -1,8 +1,14 @@
 /// <reference types="@cloudflare/workers-types" />
 
+import { verifyCloudflareAccessRequest } from './accessAuth';
+
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  /** Optional Cloudflare Zero Trust team domain (e.g., https://your-team.cloudflareaccess.com) */
+  CF_ACCESS_TEAM_DOMAIN?: string;
+  /** Optional Cloudflare Zero Trust Access Application Audience (AUD) tag */
+  CF_ACCESS_AUD?: string;
 }
 
 // Helper to initialize D1 database schema if tables do not exist
@@ -57,6 +63,14 @@ export default {
 
     // API Routes for Cloudflare D1 persistence
     if (url.pathname.startsWith('/api/')) {
+      const auth = await verifyCloudflareAccessRequest(request, {
+        teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
+        expectedAud: env.CF_ACCESS_AUD,
+      });
+      if (!auth.ok) {
+        return Response.json({ error: auth.error }, { status: auth.status });
+      }
+
       try {
         await initTables(env.DB);
 
