@@ -13,6 +13,8 @@ export interface AppConfig {
   locale: string;
   /** ISO 4217 currency code (e.g., 'USD', 'CAD', 'EUR', 'GBP', 'AUD') */
   currency: string;
+  /** Optional number of decimal digits for currency formatting (e.g., 2 for USD/EUR, 0 for BDT/JPY) */
+  currencyFractionDigits?: number;
   /** Namespace prefix for browser localStorage keys */
   storageKeyPrefix: string;
   /** Filename prefix for exported JSON backups */

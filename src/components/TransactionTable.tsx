@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Transaction, TransactionType } from '../types/finance';
 import { DEFAULT_CATEGORIES, getCategoryColor } from '../utils/categories';
 import { formatCurrency, getCurrencySymbol } from '../utils/formatters';
@@ -161,6 +162,11 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
   const [editCategory, setEditCategory] = useState('');
   const [editType, setEditType] = useState<TransactionType>('expense');
   const [editIsExcluded, setEditIsExcluded] = useState(false);
+  const [editNotes, setEditNotes] = useState('');
+
+  // Inline Note Editing State
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [inlineNoteValue, setInlineNoteValue] = useState('');
 
   const currencySymbol = getCurrencySymbol();
 
@@ -264,6 +270,7 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
     setEditCategory(tx.category);
     setEditType(tx.type);
     setEditIsExcluded(Boolean(tx.isExcluded));
+    setEditNotes(tx.notes || '');
   };
 
   const handleEditSubmit = (e: React.FormEvent) => {
@@ -281,10 +288,17 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
       category: editCategory,
       type: editType,
       isExcluded: editIsExcluded,
+      notes: editNotes.trim() || undefined,
       isManualCategory: true,
     });
 
     setEditingTx(null);
+  };
+
+  const handleSaveInlineNote = (tx: Transaction) => {
+    onEditTransaction({ ...tx, notes: inlineNoteValue.trim() || undefined });
+    setEditingNoteId(null);
+    setInlineNoteValue('');
   };
 
   const handleToggleExclude = (tx: Transaction) => {
@@ -592,12 +606,56 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
                     <td className="py-3 px-4 whitespace-nowrap font-mono text-slate-300">{tx.date}</td>
 
                     <td
-                      className={`py-3 px-4 font-medium max-w-[280px] truncate ${
-                        isExcluded ? 'line-through text-slate-500 font-normal' : 'text-slate-100'
+                      className={`py-3 px-4 font-medium max-w-[280px] ${
+                        isExcluded ? 'text-slate-500 font-normal' : 'text-slate-100'
                       }`}
-                      title={tx.description}
                     >
-                      {tx.description}
+                      <div className={`truncate ${isExcluded ? 'line-through' : ''}`} title={tx.description}>
+                        {tx.description}
+                      </div>
+                      {editingNoteId === tx.id ? (
+                        <input
+                          type="text"
+                          value={inlineNoteValue}
+                          onChange={e => setInlineNoteValue(e.target.value)}
+                          onKeyDown={e => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              handleSaveInlineNote(tx);
+                            } else if (e.key === 'Escape') {
+                              setEditingNoteId(null);
+                              setInlineNoteValue('');
+                            }
+                          }}
+                          onBlur={() => handleSaveInlineNote(tx)}
+                          placeholder="Add note (Enter to save, Esc to cancel)"
+                          autoFocus
+                          className="mt-1 w-full bg-slate-950 border border-indigo-500/60 rounded-lg px-2 py-0.5 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none"
+                        />
+                      ) : tx.notes ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingNoteId(tx.id);
+                            setInlineNoteValue(tx.notes || '');
+                          }}
+                          className="mt-0.5 text-[11px] text-indigo-300/90 hover:text-indigo-200 italic truncate max-w-full text-left block cursor-pointer"
+                          title="Click to edit note"
+                        >
+                          Note: {tx.notes}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingNoteId(tx.id);
+                            setInlineNoteValue('');
+                          }}
+                          className="mt-0.5 text-[11px] text-slate-500 hover:text-indigo-300 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity block cursor-pointer"
+                        >
+                          + Add note
+                        </button>
+                      )}
                     </td>
 
                     <td className="py-3 px-4 whitespace-nowrap">
@@ -703,127 +761,142 @@ export const TransactionTable: React.FC<TransactionTableProps> = ({
       </div>
 
       {/* Edit Transaction Modal */}
-      {editingTx && (
-        <div className="fixed inset-0 z-50 bg-[#090d16]/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="glass-panel w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-indigo-500/30">
-            <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <Edit3 className="w-5 h-5 text-indigo-400" />
-                <h3 className="text-lg font-bold text-white">Edit Transaction</h3>
-              </div>
-              <button
-                onClick={() => setEditingTx(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleEditSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-indigo-400" /> Transaction Date
-                </label>
-                <input
-                  type="date"
-                  value={editDate}
-                  onChange={e => setEditDate(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  required
-                />
+      {editingTx &&
+        createPortal(
+          <div className="fixed inset-0 z-50 bg-[#090d16]/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto animate-in fade-in duration-150">
+            <div className="glass-panel w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-indigo-500/30">
+              <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-800">
+                <div className="flex items-center gap-2">
+                  <Edit3 className="w-5 h-5 text-indigo-400" />
+                  <h3 className="text-lg font-bold text-white">Edit Transaction</h3>
+                </div>
+                <button
+                  onClick={() => setEditingTx(null)}
+                  className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800"
+                >
+                  <X className="w-5 h-5" />
+                </button>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-indigo-400" /> Description / Merchant Title
-                </label>
-                <input
-                  type="text"
-                  value={editDesc}
-                  onChange={e => setEditDesc(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
+              <form onSubmit={handleEditSubmit} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
-                    <DollarSign className="w-3.5 h-3.5 text-indigo-400" /> Amount ({currencySymbol})
+                    <Calendar className="w-3.5 h-3.5 text-indigo-400" /> Transaction Date
                   </label>
                   <input
-                    type="number"
-                    step="0.01"
-                    value={editAmount}
-                    onChange={e => setEditAmount(e.target.value)}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
+                    type="date"
+                    value={editDate}
+                    onChange={e => setEditDate(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Flow Type</label>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-indigo-400" /> Description / Merchant Title
+                  </label>
+                  <input
+                    type="text"
+                    value={editDesc}
+                    onChange={e => setEditDesc(e.target.value)}
+                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1 flex items-center gap-1.5">
+                      <DollarSign className="w-3.5 h-3.5 text-indigo-400" /> Amount ({currencySymbol})
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={editAmount}
+                      onChange={e => setEditAmount(e.target.value)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-300 mb-1">Flow Type</label>
+                    <select
+                      value={editType}
+                      onChange={e => setEditType(e.target.value as TransactionType)}
+                      className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                    >
+                      <option value="expense">Expense</option>
+                      <option value="income">Income</option>
+                      <option value="transfer">Transfer</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Category</label>
                   <select
-                    value={editType}
-                    onChange={e => setEditType(e.target.value as TransactionType)}
+                    value={editCategory}
+                    onChange={e => setEditCategory(e.target.value)}
                     className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                   >
-                    <option value="expense">Expense</option>
-                    <option value="income">Income</option>
-                    <option value="transfer">Transfer</option>
+                    {categoriesList.map(cat => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
                   </select>
                 </div>
-              </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Category</label>
-                <select
-                  value={editCategory}
-                  onChange={e => setEditCategory(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
-                >
-                  {categoriesList.map(cat => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <label className="flex items-center gap-3 bg-slate-900/60 border border-slate-800 p-3 rounded-xl cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={editIsExcluded}
-                  onChange={e => setEditIsExcluded(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500"
-                />
                 <div>
-                  <span className="text-xs font-bold text-slate-200 block">Exclude from Calculations &amp; Charts</span>
-                  <span className="text-[11px] text-slate-400 block">
-                    Keeps the record visible in the table without affecting totals or Sankey flow.
-                  </span>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Notes (Optional)</label>
+                  <input
+                    type="text"
+                    value={editNotes}
+                    onChange={e => setEditNotes(e.target.value)}
+                    placeholder="Add a personal memo or context..."
+                    className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                  />
                 </div>
-              </label>
 
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setEditingTx(null)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 rounded-xl transition-colors"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow-lg transition-all flex items-center gap-1.5"
-                >
-                  <Check className="w-4 h-4" /> Save Changes
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+                <label className="flex items-center gap-3 bg-slate-900/60 border border-slate-800 p-3 rounded-xl cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editIsExcluded}
+                    onChange={e => setEditIsExcluded(e.target.checked)}
+                    className="w-4 h-4 rounded border-slate-700 bg-slate-950 text-amber-500 focus:ring-amber-500"
+                  />
+                  <div>
+                    <span className="text-xs font-bold text-slate-200 block">
+                      Exclude from Calculations &amp; Charts
+                    </span>
+                    <span className="text-[11px] text-slate-400 block">
+                      Keeps the record visible in the table without affecting totals or Sankey flow.
+                    </span>
+                  </div>
+                </label>
+
+                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setEditingTx(null)}
+                    className="px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800 rounded-xl transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl shadow-lg transition-all flex items-center gap-1.5"
+                  >
+                    <Check className="w-4 h-4" /> Save Changes
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 };
