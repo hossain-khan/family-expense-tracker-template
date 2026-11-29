@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { execSync } from 'child_process';
+import process from 'node:process';
 import { version } from './package.json';
 
 const commitHash = (() => {
@@ -21,6 +22,7 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __COMMIT_HASH__: JSON.stringify(commitHash),
+    __DEMO_MODE__: JSON.stringify(process.env.EXPENSE_TRACKER_DEMO_MODE === 'true'),
   },
   test: {
     globals: true,

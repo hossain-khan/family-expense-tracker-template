@@ -76,3 +76,18 @@ npx wrangler secret put CF_ACCESS_AUD
 > If you attach a custom domain (e.g., `budget.yourdomain.com`) behind Cloudflare Access, set `"workers_dev": false` in `wrangler.json` so your Worker isn't also reachable via an unprotected `*.workers.dev` URL.
 >
 > When both `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` are set, `src/worker/index.ts` verifies the RS256 JWT signature against your team's `/cdn-cgi/access/certs` JWKS before touching D1—so even a misconfigured route or bypass attempt returns `401 Unauthorized`. When neither variable is set (e.g., local `wrangler dev`), JWT verification is skipped automatically.
+
+---
+
+## Option 3: Public Interactive Demo (Cloudflare Worker Without D1)
+
+To host a public showcase demo where every visitor gets their own isolated browser sandbox (no shared D1 database):
+
+1. Connect the repository to a Cloudflare Worker (**Workers & Pages → Create → Import a repository**).
+2. Under **Settings → Build → Variables and secrets** (Build variables), add:
+   - `EXPENSE_TRACKER_DEMO_MODE` = `true`
+3. Set the build and deploy commands:
+   - **Build command**: `npm run build`
+   - **Deploy command**: `npx wrangler deploy -c wrangler.demo.json`
+
+When `EXPENSE_TRACKER_DEMO_MODE=true` is set at build time, the app automatically preloads the 3-month generic sample dataset on first visit and shows an **Interactive Demo Mode** banner. Because `wrangler.demo.json` omits the D1 binding, `/api/*` cleanly returns `503` and all visitor edits stay strictly inside their own browser's `localStorage`.

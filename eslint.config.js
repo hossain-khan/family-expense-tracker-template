@@ -57,6 +57,7 @@ export default [
         vi: 'readonly',
         __APP_VERSION__: 'readonly',
         __COMMIT_HASH__: 'readonly',
+        __DEMO_MODE__: 'readonly',
       },
     },
     plugins: {
