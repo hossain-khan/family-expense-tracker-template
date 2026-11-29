@@ -40,4 +40,4 @@ Initial public template release of **FamilyFlow**, a privacy-first, AI-customiza
 - Interactive Demo Mode (`EXPENSE_TRACKER_DEMO_MODE=true`) and D1-less static Worker config (`wrangler.demo.json`).
 - Comprehensive documentation (`README.md`, `AGENTS.md` with post-clone Initial Setup Checklist, `docs/adding-statement-processor.md`, `docs/customization-guide.md`, `docs/deployment.md`), MIT `LICENSE`, GitHub Actions CI, and unit test suite (18 test files, 67 tests).
 
-[1.0.0]: https://github.com/hossain-khan/family-expense-tracker-template/releases/tag/v1.0.0
+[1.0.0]: https://github.com/hossain-khan/family-expense-tracker-template/releases/tag/1.0.0
