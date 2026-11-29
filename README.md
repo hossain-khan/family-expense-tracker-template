@@ -4,6 +4,8 @@ A modern, privacy-first personal and family expense tracker template built with 
 
 **Live Interactive Demo:** [https://family-expense-tracker-template.hk-c91.workers.dev](https://family-expense-tracker-template.hk-c91.workers.dev) _(runs 100% in your browser with generic sample data)_
 
+![FamilyFlow Dashboard & Sankey Cash-Flow Preview](./docs/assets/dashboard-preview.png)
+
 > [!IMPORTANT]
 > **How This Template Is Meant to Be Used**
 >
