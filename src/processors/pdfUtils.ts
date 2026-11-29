@@ -1,7 +1,14 @@
-import * as pdfjsLib from 'pdfjs-dist';
+import type { PDFDocumentProxy } from 'pdfjs-dist';
 
-if (typeof window !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+let pdfjsConfigured = false;
+
+async function getPdfjs() {
+  const pdfjsLib = await import('pdfjs-dist');
+  if (!pdfjsConfigured && typeof window !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
+    pdfjsConfigured = true;
+  }
+  return pdfjsLib;
 }
 
 /**
@@ -20,7 +27,8 @@ export class PdfPasswordError extends Error {
 /**
  * Loads a PDF document from a File using `pdfjs-dist`, translating password exceptions into `PdfPasswordError`.
  */
-export async function loadPdfDocument(file: File, password?: string): Promise<pdfjsLib.PDFDocumentProxy> {
+export async function loadPdfDocument(file: File, password?: string): Promise<PDFDocumentProxy> {
+  const pdfjsLib = await getPdfjs();
   const data = new Uint8Array(await file.arrayBuffer());
 
   try {
