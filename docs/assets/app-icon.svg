@@ -1,76 +1,91 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
   <defs>
-    <!-- Primary brand squircle gradient -->
-    <linearGradient id="bg-grad" x1="32" y1="24" x2="480" y2="488" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4f46e5" />
-      <stop offset="52%" stop-color="#7c3aed" />
-      <stop offset="100%" stop-color="#10b981" />
+    <!-- Deep indigo-slate glass squircle backdrop so vibrant Sankey flows pop -->
+    <linearGradient id="bg-grad" x1="24" y1="16" x2="488" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e1b4b" />
+      <stop offset="50%" stop-color="#13172b" />
+      <stop offset="100%" stop-color="#09151a" />
     </linearGradient>
 
-    <!-- Subtle inner dark depth vignette -->
-    <radialGradient id="inner-depth" cx="30%" cy="22%" r="85%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18" />
-      <stop offset="60%" stop-color="#090d16" stop-opacity="0.06" />
-      <stop offset="100%" stop-color="#090d16" stop-opacity="0.34" />
+    <!-- Subtle ambient brand glow inside icon -->
+    <radialGradient id="glow-tl" cx="22%" cy="20%" r="65%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-br" cx="82%" cy="84%" r="60%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
     </radialGradient>
 
-    <!-- Ribbon gradients -->
-    <linearGradient id="ribbon-top" x1="128" y1="150" x2="388" y2="150" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96" />
-      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.92" />
+    <!-- Border accent gradient -->
+    <linearGradient id="border-grad" x1="20" y1="20" x2="492" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="#c084fc" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.7" />
     </linearGradient>
-    <linearGradient id="ribbon-mid" x1="128" y1="256" x2="388" y2="256" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
-      <stop offset="100%" stop-color="#ddd6fe" stop-opacity="0.86" />
+
+    <!-- Left Income Node gradient -->
+    <linearGradient id="income-bar" x1="116" y1="138" x2="158" y2="374" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8" />
+      <stop offset="100%" stop-color="#6366f1" />
     </linearGradient>
-    <linearGradient id="ribbon-bot" x1="128" y1="360" x2="388" y2="360" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
-      <stop offset="100%" stop-color="#a7f3d0" stop-opacity="0.98" />
+
+    <!-- Vibrant Sankey Ribbon gradients -->
+    <linearGradient id="ribbon-top" x1="152" y1="160" x2="344" y2="160" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#fb7185" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="ribbon-mid" x1="152" y1="256" x2="344" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="ribbon-bot" x1="152" y1="350" x2="344" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0.98" />
     </linearGradient>
 
     <!-- Soft shadow for foreground mark -->
     <filter id="mark-shadow" x="-15%" y="-15%" width="130%" height="135%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#090d16" flood-opacity="0.32" />
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.5" />
     </filter>
   </defs>
 
   <!-- Rounded squircle background -->
   <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#bg-grad)" />
-  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#inner-depth)" />
-  <rect x="20" y="20" width="472" height="472" rx="112" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" />
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#glow-tl)" />
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#glow-br)" />
+  <rect x="20" y="20" width="472" height="472" rx="112" stroke="url(#border-grad)" stroke-width="5" />
 
-  <!-- Signature Sankey Cash-Flow Mark -->
+  <!-- Signature Vibrant Sankey Cash-Flow Mark -->
   <g filter="url(#mark-shadow)">
-    <!-- Flowing ribbons from left income bar into 3 right category/savings bars -->
-    <!-- Top ribbon (Housing / Major Expenses) -->
+    <!-- Top ribbon (Major Expenses -> Rose/Coral) -->
     <path
       d="M 152 146 C 242 146, 250 128, 344 128 L 344 196 C 250 196, 242 214, 152 214 Z"
       fill="url(#ribbon-top)"
     />
-    <!-- Middle ribbon (Living / Everyday) -->
+    <!-- Middle ribbon (Living / Bills -> Amber/Gold) -->
     <path
       d="M 152 222 C 242 222, 250 226, 344 226 L 344 282 C 250 282, 242 278, 152 278 Z"
       fill="url(#ribbon-mid)"
     />
-    <!-- Bottom ribbon (Net Savings — emerald tint) -->
+    <!-- Bottom ribbon (Net Savings -> Emerald) -->
     <path
       d="M 152 286 C 242 286, 250 312, 344 312 L 344 384 C 250 384, 242 366, 152 366 Z"
       fill="url(#ribbon-bot)"
     />
 
     <!-- Left Income Node Bar -->
-    <rect x="116" y="138" width="42" height="236" rx="18" fill="#ffffff" />
+    <rect x="116" y="138" width="42" height="236" rx="18" fill="url(#income-bar)" />
 
     <!-- Right Destination Node Bars -->
-    <rect x="338" y="122" width="40" height="80" rx="16" fill="#ffffff" />
-    <rect x="338" y="220" width="40" height="68" rx="16" fill="#ede9fe" />
-    <rect x="338" y="306" width="40" height="84" rx="16" fill="#6ee7b7" />
+    <rect x="338" y="122" width="40" height="80" rx="16" fill="#fb7185" />
+    <rect x="338" y="220" width="40" height="68" rx="16" fill="#fbbf24" />
+    <rect x="338" y="306" width="40" height="84" rx="16" fill="#34d399" />
 
-    <!-- Subtle FamilyFlow Sparkle Accent (top-left of flow) -->
+    <!-- FamilyFlow Sparkle Accent -->
     <path
-      d="M 248 76 L 255 96 L 275 103 L 255 110 L 248 130 L 241 110 L 221 103 L 241 96 Z"
+      d="M 248 70 L 255 91 L 276 98 L 255 105 L 248 126 L 241 105 L 220 98 L 241 91 Z"
       fill="#ffffff"
-      fill-opacity="0.95"
     />
   </g>
 </svg>
