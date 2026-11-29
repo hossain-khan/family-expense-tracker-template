@@ -44,6 +44,7 @@ export function App() {
   const [selectedAccount, setSelectedAccount] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'dashboard' | 'forecast'>('dashboard');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
   const transactionsSectionRef = useRef<HTMLDivElement>(null);
 
   const addToast = useCallback(
@@ -102,6 +103,7 @@ export function App() {
           localStorage.removeItem(LOCAL_STORAGE_TX_KEY);
           localStorage.removeItem(LOCAL_STORAGE_FILES_KEY);
         }
+        setHasLoadedInitialData(true);
         return;
       }
 
@@ -134,14 +136,17 @@ export function App() {
         }
       } catch (e) {
         console.error('Failed loading local state:', e);
+      } finally {
+        setHasLoadedInitialData(true);
       }
     }
 
     loadData();
   }, []);
 
-  // Sync transactions and files with localStorage cache
+  // Sync transactions and files with localStorage cache after initial load completes
   useEffect(() => {
+    if (!hasLoadedInitialData) return;
     try {
       if (transactions.length > 0) {
         localStorage.setItem(LOCAL_STORAGE_TX_KEY, JSON.stringify(transactions));
@@ -153,7 +158,7 @@ export function App() {
     } catch (e) {
       console.error('Failed to update localStorage cache:', e);
     }
-  }, [transactions, loadedFiles]);
+  }, [transactions, loadedFiles, hasLoadedInitialData]);
 
   // Active transactions (excluding entries marked as isExcluded)
   const activeTransactions = useMemo(() => {
