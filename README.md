@@ -2,7 +2,28 @@
 
 A modern, privacy-first personal and family expense tracker template built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, **D3 Sankey**, and **Recharts**.
 
-Designed to be cloned or used as a GitHub template so any household can plug in their own bank statement processors (**CSV, PDF, image/OCR, XLSX, OFX**, etc.), configure their currency and categories in one place, run 100% locally in the browser, or deploy privately to **Cloudflare Workers + D1 SQL**.
+> **Important — How This Template Is Meant to Be Used**
+>
+> Out of the box, this repository is **intentionally barebones** on bank integrations (it only ships one generic CSV processor). Every country, bank, and credit card exports statements in its own CSV, PDF, or receipt format, and every household budgets differently.
+>
+> **The intended workflow is: Fork / Use this template → Drop your real bank statement exports into the gitignored `my-statements/` folder → Ask your AI coding agent (Claude Code, Cursor, GitHub Copilot, Gemini, Codex, etc.) to read [`AGENTS.md`](./AGENTS.md) and build custom processors, categories, and rules tailored to your family.**
+
+---
+
+## Customize It in 5 Minutes with an AI Coding Agent
+
+1. **Create your private copy**: Click **"Use this template"** (or fork/clone) into a **private** repository.
+2. **Add sample bank exports locally**: Export 1–2 recent statements (CSV, PDF, password-protected PDF, or receipt images) from your banks and place them in `my-statements/` (already listed in `.gitignore` so your financial data is never committed).
+3. **Prompt your AI coding agent**: Open the repo in your preferred AI agent and paste one of the starter prompts below. [`AGENTS.md`](./AGENTS.md) gives the agent the exact architecture, extension points, privacy guardrails, and verification suite (`npm run verify`).
+
+### Example Starter Prompts
+
+- **Initial Household Setup**
+  > _"Read `AGENTS.md` and run through the Initial Setup Checklist. Configure this tracker for my household ('Smith Family Budget'), set currency to `CAD` (`en-CA`, 2 decimal digits), and disable Cloudflare deployment badges since I'll run it locally."_
+- **Build a Custom Bank Processor (CSV, PDF, or Image/OCR)**
+  > _"Read `AGENTS.md`. Inspect `my-statements/chase-checking.csv` and `my-statements/amex-march.pdf`. Build and register custom statement processors in `src/processors/` (using `src/processors/pdfUtils.ts` for PDFs), add anonymized unit tests, and run `npm run verify`."_
+- **Tailor Categories & Auto-Categorization Rules**
+  > _"Read `AGENTS.md`. Based on the merchants in `my-statements/`, update `src/config/categories.ts` and `src/config/defaultRules.ts` for my family's recurring bills, groceries, and income sources, then run `npm run verify`."_
 
 ---
 
