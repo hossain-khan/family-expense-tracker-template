@@ -111,3 +111,4 @@ When setting up a newly cloned copy of this template for a household, walk throu
 1. **Never commit real financial statements or PII** (real names, account numbers, card numbers, or private Cloudflare `database_id`s to public repos). Keep private exports in `my-statements/` (gitignored).
 2. **Always run `npm run verify`** after editing code or tests.
 3. **Follow conventional commits** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
+4. **Release tags use plain semver without a `v` prefix** (e.g., `1.0.0`, `1.1.0`, not `v1.0.0`).
