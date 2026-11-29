@@ -137,4 +137,13 @@ describe('App workflows (localStorage fallback, dedup, enriched toast)', () => {
       expect(screen.getByText('New Bookstore')).toBeInTheDocument();
     });
   });
+
+  it('auto-preloads sample data and shows Interactive Demo Mode banner when demoMode is enabled', async () => {
+    vi.mocked(api.fetchInitialData).mockResolvedValue(null);
+
+    render(<App demoMode={true} />);
+
+    expect(await screen.findByText('Interactive Demo Mode')).toBeInTheDocument();
+    expect((await screen.findAllByText(/Payroll/i)).length).toBeGreaterThan(0);
+  });
 });

@@ -200,4 +200,20 @@ describe('Cloudflare Zero Trust Access JWT Verification', () => {
     expect(assetRes.status).toBe(200);
     expect(mockAssets.fetch).toHaveBeenCalledTimes(1);
   });
+
+  it('returns 503 cleanly on /api/* when D1 binding is omitted (demo/static Worker mode)', async () => {
+    const mockAssets = {
+      fetch: vi.fn().mockResolvedValue(new Response('SPA OK')),
+    } as unknown as Fetcher;
+
+    const env: Env = {
+      ASSETS: mockAssets,
+    };
+
+    const apiRes = await worker.fetch(new Request('https://demo.example.com/api/data'), env);
+    expect(apiRes.status).toBe(503);
+
+    const assetRes = await worker.fetch(new Request('https://demo.example.com/'), env);
+    expect(assetRes.status).toBe(200);
+  });
 });

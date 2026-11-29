@@ -33,7 +33,9 @@ import { Sparkles, ArrowRight } from 'lucide-react';
 const LOCAL_STORAGE_TX_KEY = `${APP_CONFIG.storageKeyPrefix}_transactions`;
 const LOCAL_STORAGE_FILES_KEY = `${APP_CONFIG.storageKeyPrefix}_files`;
 
-export function App() {
+const DEFAULT_DEMO_MODE = typeof __DEMO_MODE__ !== 'undefined' && __DEMO_MODE__;
+
+export function App({ demoMode = DEFAULT_DEMO_MODE }: { demoMode?: boolean } = {}) {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loadedFiles, setLoadedFiles] = useState<{ fileName: string; count: number; accountName: string }[]>([]);
   const [customRules, setCustomRules] = useState<CategoryRule[]>([]);
@@ -133,6 +135,10 @@ export function App() {
             setTransactions(updatedTxList);
             setLoadedFiles(parsedFiles);
           }
+        } else if (demoMode) {
+          const { transactions: sampleTx, files } = getSampleData(localRules || []);
+          setTransactions(sampleTx);
+          setLoadedFiles(files);
         }
       } catch (e) {
         console.error('Failed loading local state:', e);
@@ -142,7 +148,7 @@ export function App() {
     }
 
     loadData();
-  }, []);
+  }, [demoMode]);
 
   // Sync transactions and files with localStorage cache after initial load completes
   useEffect(() => {
@@ -445,6 +451,18 @@ export function App() {
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+        {demoMode && (
+          <div className="mb-4 bg-indigo-500/15 border border-indigo-500/30 px-4 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200">
+            <span className="flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-indigo-400 shrink-0" />
+              <span>
+                <strong className="text-white">Interactive Demo Mode</strong> — Preloaded with generic sample family
+                data. All edits and uploads stay strictly in your browser.
+              </span>
+            </span>
+          </div>
+        )}
+
         <Header
           onOpenRuleModal={() => setIsRuleModalOpen(true)}
           customRulesCount={customRules.length}

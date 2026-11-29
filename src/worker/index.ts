@@ -3,7 +3,7 @@
 import { verifyCloudflareAccessRequest } from './accessAuth';
 
 export interface Env {
-  DB: D1Database;
+  DB?: D1Database;
   ASSETS: Fetcher;
   /** Optional Cloudflare Zero Trust team domain (e.g., https://your-team.cloudflareaccess.com) */
   CF_ACCESS_TEAM_DOMAIN?: string;
@@ -63,6 +63,10 @@ export default {
 
     // API Routes for Cloudflare D1 persistence
     if (url.pathname.startsWith('/api/')) {
+      if (!env.DB) {
+        return Response.json({ error: 'D1 database not configured; running in local browser mode.' }, { status: 503 });
+      }
+
       const auth = await verifyCloudflareAccessRequest(request, {
         teamDomain: env.CF_ACCESS_TEAM_DOMAIN,
         expectedAud: env.CF_ACCESS_AUD,

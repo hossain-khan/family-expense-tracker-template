@@ -66,4 +66,5 @@ export interface FilterState {
 declare global {
   const __APP_VERSION__: string;
   const __COMMIT_HASH__: string;
+  const __DEMO_MODE__: boolean;
 }
