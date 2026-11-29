@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" fill="none">
+  <defs>
+    <!-- Subtle 48px background grid -->
+    <pattern id="bg-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#94a3b8" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+
+    <!-- Ambient radial glows -->
+    <radialGradient id="glow-indigo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.30" />
+      <stop offset="70%" stop-color="#6366f1" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-emerald" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
+      <stop offset="70%" stop-color="#10b981" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-purple" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.20" />
+      <stop offset="70%" stop-color="#a855f7" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Brand & headline gradients -->
+    <linearGradient id="logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4f46e5" />
+      <stop offset="55%" stop-color="#9333ea" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+    <linearGradient id="headline-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#818cf8" />
+      <stop offset="50%" stop-color="#c084fc" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+
+    <!-- Sankey flow gradients -->
+    <linearGradient id="flow-inc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.58" />
+    </linearGradient>
+    <linearGradient id="flow-house" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.58" />
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.6" />
+    </linearGradient>
+    <linearGradient id="flow-child" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0.6" />
+    </linearGradient>
+    <linearGradient id="flow-food" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.6" />
+    </linearGradient>
+    <linearGradient id="flow-bills" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.6" />
+    </linearGradient>
+    <linearGradient id="flow-save" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.7" />
+    </linearGradient>
+
+    <!-- Card drop shadow -->
+    <filter id="card-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000000" flood-opacity="0.55" />
+    </filter>
+    <filter id="logo-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#6366f1" flood-opacity="0.38" />
+    </filter>
+  </defs>
+
+  <!-- Base background -->
+  <rect width="1280" height="640" fill="#090d16" />
+  <rect width="1280" height="640" fill="url(#bg-grid)" />
+
+  <!-- Ambient glows -->
+  <circle cx="200" cy="140" r="280" fill="url(#glow-indigo)" />
+  <circle cx="1040" cy="520" r="300" fill="url(#glow-emerald)" />
+  <circle cx="800" cy="260" r="230" fill="url(#glow-purple)" />
+
+  <!-- ==================== LEFT COLUMN (inside 80px safe area) ==================== -->
+  <g transform="translate(80, 108)">
+    <!-- Logo icon -->
+    <rect x="0" y="0" width="56" height="56" rx="18" fill="url(#logo-grad)" filter="url(#logo-shadow)" />
+    <g transform="translate(13, 13) scale(1.25)" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+      <path d="M20 3v4" />
+      <path d="M22 5h-4" />
+      <path d="M4 17v2" />
+      <path d="M5 18H3" />
+    </g>
+
+    <!-- Brand Name & Badge -->
+    <text x="72" y="38" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="28" font-weight="800" letter-spacing="-0.5">
+      FamilyFlow
+    </text>
+    <rect x="232" y="15" width="160" height="28" rx="14" fill="#6366f1" fill-opacity="0.2" stroke="#818cf8" stroke-opacity="0.45" stroke-width="1" />
+    <text x="312" y="33" text-anchor="middle" fill="#c7d2fe" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace" font-size="11.5" font-weight="700" letter-spacing="0.9">
+      AI-READY TEMPLATE
+    </text>
+
+    <!-- Main Headline -->
+    <text x="0" y="124" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2">
+      Privacy-First <tspan fill="url(#headline-grad)">Family</tspan>
+    </text>
+    <text x="0" y="176" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="46" font-weight="800" letter-spacing="-1.2">
+      <tspan fill="url(#headline-grad)">Expense</tspan> Tracker
+    </text>
+
+    <!-- Subtitle -->
+    <text x="0" y="218" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="18.5" font-weight="400">
+      Fork the template, drop your bank exports, and let your AI coding
+    </text>
+    <text x="0" y="246" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="18.5" font-weight="400">
+      agent build custom CSV, PDF, or OCR processors in minutes.
+    </text>
+
+    <!-- Feature Pills Row 1 -->
+    <g transform="translate(0, 278)">
+      <rect x="0" y="0" width="166" height="36" rx="12" fill="#0f172a" fill-opacity="0.88" stroke="#334155" stroke-width="1" />
+      <circle cx="18" cy="18" r="4" fill="#34d399" />
+      <text x="30" y="22.5" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">
+        Sankey Cash Flow
+      </text>
+
+      <rect x="178" y="0" width="218" height="36" rx="12" fill="#0f172a" fill-opacity="0.88" stroke="#334155" stroke-width="1" />
+      <circle cx="196" cy="18" r="4" fill="#818cf8" />
+      <text x="208" y="22.5" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">
+        Pluggable CSV / PDF / OCR
+      </text>
+    </g>
+
+    <!-- Feature Pills Row 2 -->
+    <g transform="translate(0, 324)">
+      <rect x="0" y="0" width="224" height="36" rx="12" fill="#0f172a" fill-opacity="0.88" stroke="#334155" stroke-width="1" />
+      <circle cx="18" cy="18" r="4" fill="#f59e0b" />
+      <text x="30" y="22.5" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">
+        Local-First + Cloudflare D1
+      </text>
+
+      <rect x="236" y="0" width="154" height="36" rx="12" fill="#0f172a" fill-opacity="0.88" stroke="#334155" stroke-width="1" />
+      <circle cx="254" cy="18" r="4" fill="#ec4899" />
+      <text x="266" y="22.5" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600">
+        Zero Trust Ready
+      </text>
+    </g>
+
+    <!-- Footer Line -->
+    <text x="0" y="408" fill="#cbd5e1" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace" font-size="12.5" font-weight="700">
+      family-expense-tracker-template
+      <tspan fill="#64748b" font-weight="400">  •  React 19 · TypeScript · D3 · Recharts</tspan>
+    </text>
+  </g>
+
+  <!-- ==================== RIGHT VISUAL CARD (inside 80px safe area) ==================== -->
+  <g transform="translate(700, 96)">
+    <!-- Outer glass card -->
+    <rect x="0" y="0" width="500" height="448" rx="26" fill="#0f172a" fill-opacity="0.82" stroke="#6366f1" stroke-opacity="0.32" stroke-width="1.2" filter="url(#card-shadow)" />
+
+    <!-- Card Header -->
+    <circle cx="30" cy="34" r="4" fill="#818cf8" />
+    <text x="42" y="38.5" fill="#f1f5f9" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700">
+      Household Cash Flow
+    </text>
+    <rect x="378" y="21" width="98" height="24" rx="12" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.35" stroke-width="1" />
+    <text x="427" y="37" text-anchor="middle" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace" font-size="11" font-weight="600">
+      100% Private
+    </text>
+
+    <!-- KPI Row -->
+    <g transform="translate(24, 62)">
+      <!-- Income KPI -->
+      <rect x="0" y="0" width="144" height="64" rx="14" fill="#090d16" fill-opacity="0.78" stroke="#1e293b" stroke-width="1" />
+      <text x="14" y="23" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">
+        INCOME
+      </text>
+      <text x="14" y="48" fill="#34d399" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace" font-size="19" font-weight="800">
+        $7,315
+      </text>
+
+      <!-- Expenses KPI -->
+      <rect x="154" y="0" width="144" height="64" rx="14" fill="#090d16" fill-opacity="0.78" stroke="#1e293b" stroke-width="1" />
+      <text x="168" y="23" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">
+        EXPENSES
+      </text>
+      <text x="168" y="48" fill="#fb7185" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace" font-size="19" font-weight="800">
+        $5,725
+      </text>
+
+      <!-- Savings KPI -->
+      <rect x="308" y="0" width="144" height="64" rx="14" fill="#090d16" fill-opacity="0.78" stroke="#1e293b" stroke-width="1" />
+      <text x="322" y="23" fill="#94a3b8" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="700" letter-spacing="0.6">
+        SAVINGS
+      </text>
+      <text x="322" y="48" fill="#818cf8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace" font-size="19" font-weight="800">
+        21.7%
+      </text>
+    </g>
+
+    <!-- Sankey Panel -->
+    <g transform="translate(24, 142)">
+      <rect x="0" y="0" width="452" height="282" rx="18" fill="#090d16" fill-opacity="0.78" stroke="#1e293b" stroke-width="1" />
+
+      <g transform="translate(16, 18)">
+        <!-- Income -> Budget Hub flow -->
+        <path d="M 22 20 C 110 20, 110 20, 198 20 L 198 224 C 110 224, 110 224, 22 224 Z" fill="url(#flow-inc)" />
+
+        <!-- Budget Hub -> Category flows -->
+        <path d="M 214 20 C 276 20, 276 10, 338 10 L 338 76 C 276 76, 276 86, 214 86 Z" fill="url(#flow-house)" />
+        <path d="M 214 86 C 276 86, 276 86, 338 86 L 338 128 C 276 128, 276 128, 214 128 Z" fill="url(#flow-child)" />
+        <path d="M 214 128 C 276 128, 276 138, 338 138 L 338 168 C 276 168, 276 158, 214 158 Z" fill="url(#flow-food)" />
+        <path d="M 214 158 C 276 158, 276 178, 338 178 L 338 200 C 276 200, 276 180, 214 180 Z" fill="url(#flow-bills)" />
+        <path d="M 214 180 C 276 180, 276 210, 338 210 L 338 238 C 276 238, 276 224, 214 224 Z" fill="url(#flow-save)" />
+
+        <!-- Nodes -->
+        <rect x="8" y="20" width="14" height="204" rx="4" fill="#10b981" />
+        <rect x="198" y="20" width="16" height="204" rx="4" fill="#6366f1" />
+
+        <rect x="338" y="10" width="12" height="66" rx="4" fill="#818cf8" />
+        <rect x="338" y="86" width="12" height="42" rx="4" fill="#a855f7" />
+        <rect x="338" y="138" width="12" height="30" rx="4" fill="#14b8a6" />
+        <rect x="338" y="178" width="12" height="22" rx="4" fill="#f59e0b" />
+        <rect x="338" y="210" width="12" height="28" rx="4" fill="#10b981" />
+
+        <!-- Labels -->
+        <text x="32" y="116" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700">
+          Income
+        </text>
+        <text x="32" y="132" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, monospace" font-size="10">
+          Salary &amp; Side
+        </text>
+
+        <text x="358" y="47" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">
+          Housing
+        </text>
+        <text x="358" y="111" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">
+          Childcare
+        </text>
+        <text x="358" y="157" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">
+          Groceries
+        </text>
+        <text x="358" y="193" fill="#e2e8f0" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="600">
+          Bills
+        </text>
+        <text x="358" y="228" fill="#34d399" font-family="-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700">
+          Savings
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>
