@@ -2,7 +2,8 @@
 
 A modern, privacy-first personal and family expense tracker template built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, **D3 Sankey**, and **Recharts**.
 
-> **Important — How This Template Is Meant to Be Used**
+> [!IMPORTANT]
+> **How This Template Is Meant to Be Used**
 >
 > Out of the box, this repository is **intentionally barebones** on bank integrations (it only ships one generic CSV processor). Every country, bank, and credit card exports statements in its own CSV, PDF, or receipt format, and every household budgets differently.
 >
@@ -67,8 +68,8 @@ Open [http://localhost:5173](http://localhost:5173).
 
 ### 3. Try It Immediately
 
-- Click **"Load Sample Data"** in the header or dropzone to explore a 3-month generic family dataset (Checking + Credit Card), **or**
-- Drag and drop [`sample-data/sample-family-statement.csv`](./sample-data/sample-family-statement.csv) directly onto the upload area.
+> [!TIP]
+> Click **"Load Sample Data"** in the header or dropzone to explore a 3-month generic family dataset (Checking + Credit Card), or drag and drop [`sample-data/sample-family-statement.csv`](./sample-data/sample-family-statement.csv) directly onto the upload area.
 
 ---
 
@@ -101,4 +102,5 @@ npm run deploy        # Build & deploy to Cloudflare Workers
 
 ## Privacy Note
 
-Keep your real bank statement exports in a gitignored directory such as `my-statements/` (already listed in `.gitignore`). Never commit real statements, account numbers, or personal names to a public repository.
+> [!CAUTION]
+> Keep your real bank statement exports in a gitignored directory such as `my-statements/` (already listed in `.gitignore`). Never commit real statements, account numbers, card numbers, or personal names to a public repository.
