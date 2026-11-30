@@ -62,8 +62,8 @@ describe('App end-to-end interactions (sample data, rules, modals, export, impor
       expect(api.syncLoadedFilesToD1).toHaveBeenCalled();
     });
 
-    // Clear all data via DropZone Reset All button
-    fireEvent.click(screen.getByRole('button', { name: /Reset All/i }));
+    // Clear all data via DropZone Reset All button (avoid getByRole over large sample table DOM)
+    fireEvent.click(screen.getByText('Reset All'));
     await waitFor(() => {
       expect(api.clearAllDataInD1).toHaveBeenCalled();
     });
