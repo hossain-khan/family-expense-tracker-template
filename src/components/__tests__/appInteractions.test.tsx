@@ -49,9 +49,8 @@ describe('App end-to-end interactions (sample data, rules, modals, export, impor
     window.Element.prototype.scrollIntoView = vi.fn();
   });
 
-  it('loads sample data, switches tabs, filters by month/account, exports JSON, and clears all data', async () => {
+  it('loads sample data via Header button and clears all data via Reset All', async () => {
     vi.mocked(api.fetchInitialData).mockResolvedValue(null);
-    const clickSpy = vi.spyOn(window.HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
 
     render(<App />);
 
@@ -63,30 +62,62 @@ describe('App end-to-end interactions (sample data, rules, modals, export, impor
       expect(api.syncLoadedFilesToD1).toHaveBeenCalled();
     });
 
-    // Switch to Predictive Forecast tab and back to Dashboard
-    fireEvent.click(screen.getByRole('button', { name: /Predictive Forecast/i }));
-    expect(screen.getByText(/Projected Expense/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Dashboard & Flow/i }));
-
-    // Use Month and Account filters in Header
-    const accountSelect = screen.getByLabelText('Account Filter');
-    fireEvent.change(accountSelect, { target: { value: 'Family Checking' } });
-    const monthSelect = screen.getByLabelText('Month Filter');
-    const monthOptions = Array.from(monthSelect.querySelectorAll('option')).map(o => o.value);
-    if (monthOptions.length > 1) {
-      fireEvent.change(monthSelect, { target: { value: monthOptions[1] } });
-    }
-
-    // Export JSON backup
-    fireEvent.click(screen.getByRole('button', { name: /Export/i }));
-    expect(clickSpy).toHaveBeenCalledTimes(1);
-    clickSpy.mockRestore();
-
     // Clear all data via DropZone Reset All button
     fireEvent.click(screen.getByRole('button', { name: /Reset All/i }));
     await waitFor(() => {
       expect(api.clearAllDataInD1).toHaveBeenCalled();
     });
+  });
+
+  it('switches tabs, filters by month and account, and exports JSON backup', async () => {
+    vi.mocked(api.fetchInitialData).mockResolvedValue({
+      transactions: [
+        {
+          id: 'tx-check-1',
+          date: '2026-03-01',
+          description: 'Monthly Payroll',
+          amount: 4000,
+          type: 'income',
+          category: 'Primary Salary',
+          sourceAccount: 'Family Checking',
+          sourceFile: 'checking.csv',
+        },
+        {
+          id: 'tx-card-1',
+          date: '2026-02-15',
+          description: 'Grocery Run',
+          amount: 120,
+          type: 'expense',
+          category: 'Groceries & Food',
+          sourceAccount: 'Family Credit Card',
+          sourceFile: 'card.csv',
+        },
+      ],
+      files: [
+        { fileName: 'checking.csv', count: 1, accountName: 'Family Checking' },
+        { fileName: 'card.csv', count: 1, accountName: 'Family Credit Card' },
+      ],
+      rules: [],
+    });
+
+    const clickSpy = vi.spyOn(window.HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    render(<App />);
+    expect(await screen.findByText('Monthly Payroll')).toBeInTheDocument();
+
+    // Switch to Predictive Forecast tab and back to Dashboard
+    fireEvent.click(screen.getByRole('button', { name: /Predictive Forecast/i }));
+    expect(screen.getByText(/Projected Expense/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Dashboard & Flow/i }));
+
+    // Use Account and Month filters in Header
+    fireEvent.change(screen.getByLabelText('Account Filter'), { target: { value: 'Family Checking' } });
+    fireEvent.change(screen.getByLabelText('Month Filter'), { target: { value: '2026-03' } });
+
+    // Export JSON backup
+    fireEvent.click(screen.getByRole('button', { name: /Export/i }));
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+    clickSpy.mockRestore();
   });
 
   it('manages rules, uncategorized assistant, manual additions, edits, and deletions', async () => {
