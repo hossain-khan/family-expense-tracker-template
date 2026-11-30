@@ -1,4 +1,5 @@
-[![CI](https://github.com/hossain-khan/family-expense-tracker-template/actions/workflows/ci.yml/badge.svg)](https://github.com/hossain-khan/family-expense-tracker-template/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/hossain-khan/family-expense-tracker-template/graph/badge.svg?token=J8XRAM7B6X)](https://codecov.io/gh/hossain-khan/family-expense-tracker-template)
+[![CI](https://github.com/hossain-khan/family-expense-tracker-template/actions/workflows/ci.yml/badge.svg)](https://github.com/hossain-khan/family-expense-tracker-template/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/hossain-khan/family-expense-tracker-template/graph/badge.svg?token=J8XRAM7B6X)](https://codecov.io/gh/hossain-khan/family-expense-tracker-template) [![GitHub Release](https://img.shields.io/github/v/release/hossain-khan/family-expense-tracker-template)
+](https://github.com/hossain-khan/family-expense-tracker-template/releases/latest)
 
 # FamilyFlow — Family Expense Tracker Template
 
