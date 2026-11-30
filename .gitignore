@@ -16,8 +16,9 @@ dist-ssr
 my-statements/
 private-statements/
 
-# Test coverage & Wrangler local state
+# Test coverage, JUnit reports & Wrangler local state
 coverage/
+test-report.junit.xml
 .wrangler/
 
 # Environment files
