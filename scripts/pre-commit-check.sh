@@ -15,8 +15,8 @@ echo "2/4 🧹 Checking linting rules (ESLint)..."
 npm run lint
 
 echo ""
-echo "3/4 🧪 Running unit test suite (Vitest)..."
-npm run test
+echo "3/4 🧪 Running unit test suite with coverage thresholds (Vitest)..."
+npm run test:coverage
 
 echo ""
 echo "4/4 🏗️ Validating TypeScript build (tsc & Vite)..."

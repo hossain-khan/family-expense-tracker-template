@@ -48,6 +48,10 @@ export function App({ demoMode = DEFAULT_DEMO_MODE }: { demoMode?: boolean } = {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [hasLoadedInitialData, setHasLoadedInitialData] = useState(false);
   const transactionsSectionRef = useRef<HTMLDivElement>(null);
+  const transactionsRef = useRef<Transaction[]>(transactions);
+  const loadedFilesRef = useRef<{ fileName: string; count: number; accountName: string }[]>(loadedFiles);
+  transactionsRef.current = transactions;
+  loadedFilesRef.current = loadedFiles;
 
   const addToast = useCallback(
     (type: 'success' | 'info' | 'warning', title: string, message: string, action?: ToastMessage['action']) => {
@@ -202,25 +206,21 @@ export function App({ demoMode = DEFAULT_DEMO_MODE }: { demoMode?: boolean } = {
   ) => {
     const accountName = accountNameOverride || newTxList[0]?.sourceAccount || 'Imported Account';
 
-    let newCount = 0;
-    let dupCount = 0;
+    const prevTransactions = transactionsRef.current;
+    const existingIds = new Set(prevTransactions.map(t => t.id));
+    const filteredNew = newTxList.filter(t => !existingIds.has(t.id));
+    const newCount = filteredNew.length;
+    const dupCount = newTxList.length - filteredNew.length;
+    const nextTransactions = [...filteredNew, ...prevTransactions].sort((a, b) => b.date.localeCompare(a.date));
+    transactionsRef.current = nextTransactions;
+    setTransactions(nextTransactions);
 
-    setTransactions(prev => {
-      const existingIds = new Set(prev.map(t => t.id));
-      const filteredNew = newTxList.filter(t => !existingIds.has(t.id));
-      newCount = filteredNew.length;
-      dupCount = newTxList.length - filteredNew.length;
-      return [...filteredNew, ...prev].sort((a, b) => b.date.localeCompare(a.date));
-    });
-
-    let updatedFilesList: { fileName: string; count: number; accountName: string }[] = [];
-    setLoadedFiles(prev => {
-      updatedFilesList = [
-        ...prev.filter(f => f.fileName !== fileName),
-        { fileName, count: newTxList.length, accountName },
-      ];
-      return updatedFilesList;
-    });
+    const updatedFilesList = [
+      ...loadedFilesRef.current.filter(f => f.fileName !== fileName),
+      { fileName, count: newTxList.length, accountName },
+    ];
+    loadedFilesRef.current = updatedFilesList;
+    setLoadedFiles(updatedFilesList);
 
     if (enrichedCount > 0) {
       const summaryParts = [
@@ -291,26 +291,21 @@ export function App({ demoMode = DEFAULT_DEMO_MODE }: { demoMode?: boolean } = {
 
   // Manual Category Override
   const handleUpdateCategory = async (id: string, newCategory: string, newType?: TransactionType) => {
-    let updatedTarget: Transaction | null = null;
+    const target = transactionsRef.current.find(t => t.id === id);
+    if (!target) return;
 
-    setTransactions(prev =>
-      prev.map(t => {
-        if (t.id === id) {
-          updatedTarget = {
-            ...t,
-            category: newCategory,
-            type: newType || t.type,
-            isManualCategory: true,
-          };
-          return updatedTarget;
-        }
-        return t;
-      })
-    );
+    const updatedTarget: Transaction = {
+      ...target,
+      category: newCategory,
+      type: newType || target.type,
+      isManualCategory: true,
+    };
 
-    if (updatedTarget) {
-      await syncEditTransactionToD1(updatedTarget);
-    }
+    const nextTransactions = transactionsRef.current.map(t => (t.id === id ? updatedTarget : t));
+    transactionsRef.current = nextTransactions;
+    setTransactions(nextTransactions);
+
+    await syncEditTransactionToD1(updatedTarget);
   };
 
   // Full Transaction Edit Handler
@@ -410,18 +405,16 @@ export function App({ demoMode = DEFAULT_DEMO_MODE }: { demoMode?: boolean } = {
       ...newTxData,
       id: `manual-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     };
-    setTransactions(prev => [newTx, ...prev].sort((a, b) => b.date.localeCompare(a.date)));
+    const nextTransactions = [newTx, ...transactionsRef.current].sort((a, b) => b.date.localeCompare(a.date));
+    transactionsRef.current = nextTransactions;
+    setTransactions(nextTransactions);
 
-    let updatedFiles: { fileName: string; count: number; accountName: string }[] = [];
-    setLoadedFiles(prev => {
-      const exists = prev.find(f => f.accountName === 'Manual Entry');
-      if (exists) {
-        updatedFiles = prev.map(f => (f.accountName === 'Manual Entry' ? { ...f, count: f.count + 1 } : f));
-      } else {
-        updatedFiles = [...prev, { fileName: 'Manual', count: 1, accountName: 'Manual Entry' }];
-      }
-      return updatedFiles;
-    });
+    const exists = loadedFilesRef.current.find(f => f.accountName === 'Manual Entry');
+    const updatedFiles = exists
+      ? loadedFilesRef.current.map(f => (f.accountName === 'Manual Entry' ? { ...f, count: f.count + 1 } : f))
+      : [...loadedFilesRef.current, { fileName: 'Manual', count: 1, accountName: 'Manual Entry' }];
+    loadedFilesRef.current = updatedFiles;
+    setLoadedFiles(updatedFiles);
 
     await syncTransactionsToD1([newTx]);
     await syncLoadedFilesToD1(updatedFiles);
