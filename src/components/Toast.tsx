@@ -88,6 +88,7 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
       </div>
       <button
         onClick={() => onDismiss(toast.id)}
+        aria-label="Dismiss notification"
         className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
       >
         <X className="w-3.5 h-3.5" />
