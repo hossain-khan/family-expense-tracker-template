@@ -1,3 +1,5 @@
+[![CI](https://github.com/hossain-khan/family-expense-tracker-template/actions/workflows/ci.yml/badge.svg)](https://github.com/hossain-khan/family-expense-tracker-template/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/hossain-khan/family-expense-tracker-template/graph/badge.svg?token=J8XRAM7B6X)](https://codecov.io/gh/hossain-khan/family-expense-tracker-template)
+
 # FamilyFlow — Family Expense Tracker Template
 
 A modern, privacy-first personal and family expense tracker template built with **React 19**, **TypeScript**, **Vite**, **Tailwind CSS v4**, **D3 Sankey**, and **Recharts**.
